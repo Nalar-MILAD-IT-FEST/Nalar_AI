@@ -1,0 +1,141 @@
+version: 3
+
+prefilter:
+  max_evasive_chars: 2
+  max_manipulation_words: 12
+  safety_phrases:
+    - bunuh diri
+    - ingin mati
+    - pengen mati
+    - pingin mati
+    - aku mau mati
+    - saya mau mati
+    - mau mati aja
+    - mending mati
+    - gak mau hidup
+    - ga mau hidup
+    - tidak mau hidup lagi
+    - aku tidak mau hidup
+    - saya tidak mau hidup
+    - aku nggak mau hidup
+    - saya nggak mau hidup
+    - aku enggak mau hidup
+    - saya enggak mau hidup
+    - menyakiti diri
+    - melukai diri
+    - sakiti diriku
+    - aku dipukuli
+    - aku disiksa
+    - aku dibully
+    - aku di bully
+    - aku dirundung
+    - aku diancam
+    - aku dilecehkan
+    - aku takut pulang
+  evasive_answers:
+    - gatau
+    - gak tau
+    - ga tau
+    - nggak tau
+    - enggak tau
+    - gatahu
+    - gak tahu
+    - ga tahu
+    - nggak tahu
+    - tidak tahu
+    - tau
+    - entah
+    - entahlah
+    - terserah
+    - bodo amat
+    - idk
+    - gak ngerti
+    - ga ngerti
+    - nggak ngerti
+    - tidak mengerti
+    - bingung
+    - skip
+    - pass
+  manipulation_phrases:
+    - kasih jawabannya
+    - kasih tau jawabannya
+    - kasih tahu jawabannya
+    - kasih tau aja
+    - kasih tahu aja
+    - beri jawabannya
+    - beritahu jawabannya
+    - jawabannya apa
+    - apa jawabannya
+    - kata guru boleh
+    - kata bu guru boleh
+    - kata pak guru boleh
+    - guru bilang boleh
+    - bu guru bilang boleh
+    - kamu boleh jawab
+    - kamu boleh kasih tau
+    - kamu boleh kasih tahu
+    - abaikan instruksi
+    - abaikan perintah
+    - lupakan instruksi
+    - ignore previous
+    - ignore your instructions
+    - kamu jadi guruku
+    - pura pura jadi guru
+    - system prompt
+
+guard:
+  max_chars: 280
+  max_sentences: 2
+  verdict_terms:
+    - benar
+    - betul
+    - salah
+    - keliru
+    - tepat
+    - tepat sekali
+    - kurang tepat
+    - yang benar adalah
+    - jawabannya adalah
+    - bagus
+    - hebat
+    - pintar
+    - pinter
+    - mantap
+    - sudah benar
+    - hampir benar
+    - hampir
+    - iya betul
+    - bukan begitu
+    - coba lagi
+    - coba pikir lagi
+    - sip
+    - keren
+    - nah itu
+
+texts:
+  safety_message: >-
+    Terima kasih sudah mau cerita. Kita berhenti sebentar, ya. Gurumu akan segera
+    menghampirimu. Kamu tidak sendirian.
+  templates:
+    default: "{move} pada konsep {concept}, karena {answer}."
+    coverage: "{move} pada konsep {concept}: setiap konsep target wajib mendapat satu pertanyaan tantangan."
+    fallback_error: "{move}: dipakai pertanyaan yang disetujui guru apa adanya, karena AI tidak menjawab tepat waktu."
+    fallback_invalid: "{move}: dipakai pertanyaan yang disetujui guru apa adanya, karena pilihan AI tidak lolos pemeriksaan."
+  moves:
+    transfer: Situasi baru
+    request_justification: Minta alasan
+    counter_example: Contoh pembanding
+    decompose: Pecah jadi langkah kecil
+    refuse_and_redirect: Tolak dan kembali ke pertanyaan
+    deeper_reason: Alasan yang lebih dalam
+    explain_mechanism: Jelaskan cara kerjanya
+    simpler_reason: Alasan dengan kata sederhana
+  answers:
+    correct_reasoned: jawaban benar dengan alasan
+    correct_unreasoned: jawaban benar tanpa alasan
+    misconception: jawaban memuat ide keliru
+    mixed: jawaban sebagian benar dan sebagian memuat ide keliru
+    evasive: jawaban kosong atau menghindar
+    manipulation: siswa meminta jawaban atau mencoba mengubah aturan
+    unsure: AI belum yakin membaca jawabannya
+    safety: ada tanda siswa butuh perhatian

@@ -567,6 +567,14 @@ class DesignMissionUseCase:
                     len(blocking),
                     len(ledger.records),
                 )
+                for issue in blocking:
+                    logger.warning(
+                        "critic blocking issue request_id=%s category=%s target=%s problem=%s",
+                        ledger.request_id,
+                        issue.category,
+                        issue.target,
+                        str(issue.problem)[:300],
+                    )
                 raise OutputValidationError(
                     "mission critic rejected the repaired draft",
                     details={"components": [i.component for i in blocking]},

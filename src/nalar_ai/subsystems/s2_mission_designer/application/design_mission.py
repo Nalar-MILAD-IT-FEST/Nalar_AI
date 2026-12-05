@@ -44,6 +44,8 @@ from nalar_ai.subsystems.s2_mission_designer.domain.grounding import (
 logger = logging.getLogger("nalar_ai.s2")
 
 
+_CRITIC_ROUNDS = 3
+
 _QUOTE_FOLD = str.maketrans(
     {
         "‘": "'",
@@ -100,10 +102,12 @@ class SelectTargetsUseCase:
         if len(required) >= 2:
             return SelectTargetsOut(target_concept_ids=list(body.preferred_concept_ids))
 
+        def picked(out: SelectionDraft) -> list[str]:
+            supplied = (t.strip().lower() for t in out.targets)
+            return list(dict.fromkeys([*required, *(t for t in supplied if t in aliases)]))
+
         def check(out: SelectionDraft) -> list[str]:
-            if len(set(out.targets)) != len(out.targets) or any(
-                t not in aliases for t in out.targets
-            ):
+            if len(picked(out)) < 2:
                 return ["targets must be unique supplied c aliases"]
             return []
 
@@ -134,7 +138,7 @@ class SelectTargetsUseCase:
             ),
             policy=self._module.generation_policy,
         )
-        chosen = [*required, *(a for a in out.targets if a not in required)][:3]
+        chosen = picked(out)[:3]
         return SelectTargetsOut(target_concept_ids=[aliases[a].id for a in chosen])
 
 
@@ -495,7 +499,7 @@ class DesignMissionUseCase:
             return generated_banks
 
         banks = await banks_for(list(targets), "(none)")
-        for attempt in range(2):
+        for attempt in range(_CRITIC_ROUNDS):
 
             def critic_check(
                 out: CriticDraft | BankCriticDraft, core: CoreDraft = core
@@ -580,7 +584,7 @@ class DesignMissionUseCase:
             ]
             if not blocking:
                 break
-            if attempt == 1:
+            if attempt == _CRITIC_ROUNDS - 1:
                 logger.warning(
                     "mission rejected stage=critic_after_repair request_id=%s "
                     "prompt=%s components=%s blocking_issues=%d invocations=%d",

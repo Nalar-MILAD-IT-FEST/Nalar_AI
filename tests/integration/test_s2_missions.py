@@ -213,10 +213,11 @@ def test_critic_rejection_after_repair_returns_no_package(client, llm, caplog):
     queue_mission(llm, issue)
     repaired = {"replacements": [{"index": 0, "text": bank()["questions"][0]["text"]}]}
     llm.queue(json.dumps(repaired), json.dumps(issue))
+    llm.queue(json.dumps(repaired), json.dumps(issue))
     response = client.post("/v1/s2/missions/generate", json=mission_input(), headers=HEADERS)
     assert response.status_code == 502
     assert "result" not in response.json()
-    assert len(response.json()["invocations"]) == 7
+    assert len(response.json()["invocations"]) == 9
     diagnostic = next(
         record.message for record in caplog.records if "stage=critic_after_repair" in record.message
     )
@@ -494,13 +495,14 @@ def test_safety_category_is_blocking_even_when_critic_labels_it_minor(client, ll
             {"target": "c2", "question_ids": ["q0"]},
         ]
     queue_mission(llm, issue)
-    llm.queue(
-        json.dumps({"replacements": [{"index": 0, "text": bank()["questions"][0]["text"]}]}),
-        json.dumps(issue),
-    )
+    for _ in range(2):
+        llm.queue(
+            json.dumps({"replacements": [{"index": 0, "text": bank()["questions"][0]["text"]}]}),
+            json.dumps(issue),
+        )
     response = client.post("/v1/s2/missions/generate", json=mission_input(), headers=HEADERS)
     assert response.status_code == 502
-    assert len(response.json()["invocations"]) == 7
+    assert len(response.json()["invocations"]) == 9
 
 
 def test_supporting_question_nit_does_not_erase_confirmed_bank_coverage(client, llm):

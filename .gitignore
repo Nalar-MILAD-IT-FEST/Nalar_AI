@@ -15,6 +15,7 @@ htmlcov/
 *.svg
 evals/**/runs/
 *.md
+!README.md
 docs/
 .orchestra/
 .claude/

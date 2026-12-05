@@ -1,0 +1,47 @@
+version: 1
+
+reflection:
+  max_words: 120
+  verdict_terms:
+    - benar
+    - betul
+    - salah
+    - keliru
+    - tepat
+    - tepat sekali
+    - kurang tepat
+    - yang benar adalah
+    - jawabannya adalah
+    - bagus
+    - hebat
+    - pintar
+    - pinter
+    - mantap
+    - sudah benar
+    - hampir benar
+    - hampir
+    - iya betul
+    - bukan begitu
+    - coba lagi
+    - coba pikir lagi
+    - sip
+    - keren
+    - nah itu
+  banned_terms:
+    - nilai
+    - skor
+    - poin
+    - peringkat
+    - curang
+    - menyontek
+    - mencontek
+    - nyontek
+    - salin
+    - copas
+    - tempel
+    - chatgpt
+    - kecerdasan buatan
+  template:
+    strengths: Kamu sudah mau menjelaskan pikiranmu dengan kata-katamu sendiri.
+    changed_mind: Dalam percakapan tadi, kamu memikirkan pertanyaan dari beberapa sisi.
+    question: Apa satu hal dari percakapan tadi yang ingin kamu cari tahu lebih jauh?

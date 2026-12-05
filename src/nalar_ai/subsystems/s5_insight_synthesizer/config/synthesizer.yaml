@@ -1,0 +1,65 @@
+version: 5
+
+numbers:
+  number_words:
+    - nol
+    - satu
+    - dua
+    - tiga
+    - empat
+    - lima
+    - enam
+    - tujuh
+    - delapan
+    - sembilan
+    - sepuluh
+    - sebelas
+    - belas
+    - puluh
+    - seratus
+    - ratus
+    - seribu
+    - ribu
+    - juta
+    - setengah
+    - separuh
+    - sepertiga
+    - seperempat
+    - persen
+    - kedua
+    - ketiga
+    - keempat
+    - kelima
+    - berdua
+    - bertiga
+  count_claims:
+    - semua siswa
+    - seluruh siswa
+    - semua murid
+    - seluruh kelas
+    - hampir semua
+    - mayoritas
+    - minoritas
+    - kebanyakan
+    - sebagian besar
+    - sebagian kecil
+    - banyak siswa
+    - sedikit siswa
+    - setiap siswa
+    - tidak ada siswa
+    - tak seorang pun
+
+insight:
+  narrative_max_words: 120
+  explanation_max_words: 50
+  name_max_words: 8
+  max_clusters: 6
+  max_suggestions: 3
+  suggestion_max_words: 60
+  suggestion_max_chars: 600
+
+teaching_plan:
+  objective_max_words: 30
+  action_max_words: 60
+  question_max_words: 40
+  look_for_max_words: 50

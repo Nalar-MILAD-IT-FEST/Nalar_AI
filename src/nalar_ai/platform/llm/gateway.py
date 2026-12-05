@@ -187,6 +187,13 @@ class LLMGateway:
                 )
                 raise TransientLLMError(detail) from exc
             except (TransientLLMError, PermanentLLMError) as exc:
+                logger.warning(
+                    "model call failed prompt=%s model=%s kind=%s detail=%s",
+                    template.version_tag,
+                    request.model,
+                    type(exc).__name__,
+                    str(exc)[:500],
+                )
                 usage = exc.usage if isinstance(exc, PermanentLLMError) else LLMUsage()
                 ledger.add(
                     self._record(
@@ -209,6 +216,12 @@ class LLMGateway:
                 raise
             except Exception as exc:
                 detail = f"unexpected provider error: {exc!r}"
+                logger.warning(
+                    "model call failed prompt=%s model=%s kind=unexpected detail=%s",
+                    template.version_tag,
+                    request.model,
+                    detail[:500],
+                )
                 ledger.add(
                     self._record(
                         template, request.model, LLMUsage(), started, ledger, retrieval, detail

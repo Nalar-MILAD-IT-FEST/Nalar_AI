@@ -44,6 +44,29 @@ from nalar_ai.subsystems.s2_mission_designer.domain.grounding import (
 logger = logging.getLogger("nalar_ai.s2")
 
 
+_QUOTE_FOLD = str.maketrans(
+    {
+        "‘": "'",
+        "’": "'",
+        "“": '"',
+        "”": '"',
+        "–": "-",
+        "—": "-",
+        "…": "...",
+        " ": " ",
+    }
+)
+
+
+def _fold(text: str) -> str:
+    return " ".join(text.translate(_QUOTE_FOLD).split()).casefold()
+
+
+def _quoted_in(quote: str, texts: Sequence[str]) -> bool:
+    needle = _fold(quote).strip(" \"'.,;:!?")
+    return bool(needle) and any(needle in _fold(text) for text in texts)
+
+
 def _data(tag: str, value: object) -> str:
     return fence_untrusted(tag, json.dumps(value, ensure_ascii=False, default=str))
 
@@ -257,7 +280,7 @@ class DesignMissionUseCase:
                             if issue.component == "rubric"
                             else [getattr(candidate, issue.component)]
                         )
-                        if not any(issue.quote in text for text in texts):
+                        if not _quoted_in(issue.quote, texts):
                             problems.append(f"quote must occur verbatim in {issue.component}")
                     return problems
 
@@ -503,7 +526,7 @@ class DesignMissionUseCase:
                         texts = [s for levels in core.rubric.model_dump().values() for s in levels]
                     else:
                         texts = [getattr(core, issue.component)]
-                    if not any(issue.quote in text for text in texts):
+                    if not _quoted_in(issue.quote, texts):
                         problems.append(f"quote must occur verbatim in {issue.component}")
                 return problems
 

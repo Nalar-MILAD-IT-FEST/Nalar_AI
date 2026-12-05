@@ -69,6 +69,14 @@ def _quoted_in(quote: str, texts: Sequence[str]) -> bool:
     return bool(needle) and any(needle in _fold(text) for text in texts)
 
 
+def _quote_problem(index: int, issue: CriticIssue) -> str:
+    where = f"{issue.component} {issue.target}" if issue.component == "bank" else issue.component
+    return (
+        f"issues.{index}.quote must occur verbatim in {where}: copy one exact span of one "
+        f"supplied text instead of {issue.quote[:120]!r}"
+    )
+
+
 def _data(tag: str, value: object) -> str:
     return fence_untrusted(tag, json.dumps(value, ensure_ascii=False, default=str))
 
@@ -273,7 +281,7 @@ class DesignMissionUseCase:
 
                 def audit_check(out: CriticDraft, candidate: CoreDraft = candidate) -> list[str]:
                     problems: list[str] = []
-                    for issue in out.issues:
+                    for index, issue in enumerate(out.issues):
                         if issue.category == "style":
                             problems.append("core safety audit must omit style findings")
                         if issue.component == "bank":
@@ -285,7 +293,7 @@ class DesignMissionUseCase:
                             else [getattr(candidate, issue.component)]
                         )
                         if not _quoted_in(issue.quote, texts):
-                            problems.append(f"quote must occur verbatim in {issue.component}")
+                            problems.append(_quote_problem(index, issue))
                     return problems
 
                 audit = await self._llm.generate(
@@ -482,7 +490,7 @@ class DesignMissionUseCase:
                             for issue in issues
                             if issue.component == "bank" and issue.target == a
                             for i, q in enumerate(banks[a].questions)
-                            if issue.quote in q.text
+                            if _quoted_in(issue.quote, [q.text])
                         }
                         if issues
                         else None,
@@ -520,7 +528,7 @@ class DesignMissionUseCase:
                             set(coverage.question_ids)
                         ) != len(coverage.question_ids):
                             problems.append("coverage question_ids must be unique supplied IDs")
-                for issue in out.issues:
+                for index, issue in enumerate(out.issues):
                     if issue.component == "bank":
                         if issue.target not in banks:
                             problems.append(f"bank target must be one of {', '.join(banks)}")
@@ -531,7 +539,7 @@ class DesignMissionUseCase:
                     else:
                         texts = [getattr(core, issue.component)]
                     if not _quoted_in(issue.quote, texts):
-                        problems.append(f"quote must occur verbatim in {issue.component}")
+                        problems.append(_quote_problem(index, issue))
                 return problems
 
             critic: CriticDraft | BankCriticDraft = await self._llm.generate(

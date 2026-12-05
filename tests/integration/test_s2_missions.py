@@ -199,6 +199,22 @@ def test_critic_repairs_only_the_broken_bank_then_rechecks(client, llm):
     assert "Pertanyaan terlalu rumit" in repair_request.blocks[-1].text
 
 
+def test_critic_quote_accepted_after_folding_still_selects_the_question_to_repair(client, llm):
+    quote = bank()["questions"][0]["text"].lower().rstrip("?")
+    queue_mission(
+        llm,
+        {"issues": [{"component": "bank", "target": "c2", "problem": "Bocor", "quote": quote}]},
+    )
+    repaired = {
+        "replacements": [{"index": 0, "text": "Apa alasanmu tentang gerak bola di halaman?"}]
+    }
+    llm.queue(json.dumps(repaired), '{"issues":[]}')
+    response = client.post("/v1/s2/missions/generate", json=mission_input(), headers=HEADERS)
+    assert response.status_code == 200, response.text
+    questions = response.json()["result"]["context_pack"]["question_bank"]
+    assert questions[16]["text"] == repaired["replacements"][0]["text"]
+
+
 def test_critic_rejection_after_repair_returns_no_package(client, llm, caplog):
     issue = {
         "issues": [
@@ -630,6 +646,7 @@ def test_critic_fabricated_evidence_fails_closed_and_keeps_invocations(client, l
     assert response.status_code == 502
     assert len(response.json()["invocations"]) == 6
     assert "result" not in response.json()
+    assert "issues.0.quote must occur verbatim in bank c1" in llm.requests[-1].blocks[-1].text
 
 
 def test_narrow_repair_cannot_change_an_accepted_question(client, llm):

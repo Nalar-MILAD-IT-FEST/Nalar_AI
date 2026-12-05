@@ -224,7 +224,7 @@ def test_critic_rejection_after_repair_returns_no_package(client, llm, caplog):
     assert "components=bank" in diagnostic
     assert "blocking_issues=1" in diagnostic
     assert response.json()["request_id"] in diagnostic
-    assert "s2.critic@v5" in diagnostic
+    assert "s2.critic@v6" in diagnostic
     assert issue["issues"][0]["problem"] not in diagnostic
     assert issue["issues"][0]["quote"] not in diagnostic
 
